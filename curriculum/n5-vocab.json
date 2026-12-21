@@ -1,0 +1,437 @@
+[
+  {
+    "id": "vocab-watashi",
+    "type": "vocab",
+    "title": "私",
+    "level": "N5",
+    "tags": ["代词"],
+    "prerequisites": [],
+    "related": ["vocab-namae"],
+    "content": {
+      "summary": "说话人称呼自己。初学阶段读 わたし。对不太熟的人用它就够礼貌，不要一开始就用更随意的说法。",
+      "reading": "わたし",
+      "meaning": "我",
+      "pos": "代词"
+    },
+    "examples": [{ "jp": "わたしはがくせいです。", "reading": "わたしはがくせいです。", "zh": "我是学生。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-hito",
+    "type": "vocab",
+    "title": "人",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": [],
+    "content": {
+      "summary": "指人。读 ひと。单独使用时表示“人”，不要和人数的数法混在一起记。",
+      "reading": "ひと",
+      "meaning": "人",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "あのひとはせんせいです。", "reading": "あのひとはせんせいです。", "zh": "那个人是老师。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-mizu",
+    "type": "vocab",
+    "title": "水",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-nomu"],
+    "content": {
+      "summary": "水。读 みず。作为喝的对象时，后面常用助词を。",
+      "reading": "みず",
+      "meaning": "水",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "みずをのみます。", "reading": "みずをのみます。", "zh": "喝水。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-hon",
+    "type": "vocab",
+    "title": "本",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-miru"],
+    "content": {
+      "summary": "书。读 ほん。这是 N5 里最稳的一个具体名词，适合用来练「これは〜です」。",
+      "reading": "ほん",
+      "meaning": "书",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "これはほんです。", "reading": "これはほんです。", "zh": "这是书。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-gakusei",
+    "type": "vocab",
+    "title": "学生",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-sensei", "vocab-gakkou"],
+    "content": {
+      "summary": "学生。读 がくせい。用来介绍身份，常接在「は」后面。",
+      "reading": "がくせい",
+      "meaning": "学生",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "わたしはがくせいです。", "reading": "わたしはがくせいです。", "zh": "我是学生。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-sensei",
+    "type": "vocab",
+    "title": "先生",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-gakusei"],
+    "content": {
+      "summary": "老师，也可以用作对医生、律师等的称呼。读 せんせい。称呼对方时直接说「せんせい」，不必再加さん。",
+      "reading": "せんせい",
+      "meaning": "老师",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "せんせいはにほんじんです。", "reading": "せんせいはにほんじんです。", "zh": "老师是日本人。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-nihon",
+    "type": "vocab",
+    "title": "日本",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-iku"],
+    "content": {
+      "summary": "日本。读 にほん。去某个地方时，地点后接に，而不是を。",
+      "reading": "にほん",
+      "meaning": "日本",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "にほんにいきます。", "reading": "にほんにいきます。", "zh": "去日本。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-gakkou",
+    "type": "vocab",
+    "title": "学校",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-gakusei"],
+    "content": {
+      "summary": "学校。读 がっこう。小つ表示前面的音要停顿一下，不要读成がこう。",
+      "reading": "がっこう",
+      "meaning": "学校",
+      "pos": "名词",
+      "notes": "促音先听停顿，手写阶段不要求默写小つ。"
+    },
+    "examples": [{ "jp": "がっこうにいきます。", "reading": "がっこうにいきます。", "zh": "去学校。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-ie",
+    "type": "vocab",
+    "title": "家",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": [],
+    "content": {
+      "summary": "家、房子。读 いえ。表示“在家里做某事”时，家后面常用で。",
+      "reading": "いえ",
+      "meaning": "家",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "いえでほんをみます。", "reading": "いえでほんをみます。", "zh": "在家看书。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-tomodachi",
+    "type": "vocab",
+    "title": "友達",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-hito"],
+    "content": {
+      "summary": "朋友。读 ともだち。汉字写「友達」，口语里也常全部用假名。",
+      "reading": "ともだち",
+      "meaning": "朋友",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "ともだちのなまえです。", "reading": "ともだちのなまえです。", "zh": "是朋友的名字。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-kyou",
+    "type": "vocab",
+    "title": "今日",
+    "level": "N5",
+    "tags": ["名词", "时间"],
+    "prerequisites": [],
+    "related": ["vocab-ashita", "vocab-kinou"],
+    "content": {
+      "summary": "今天。读 きょう，不读 こんにち。时间词常放在句首，后面加は把今天当成话题。",
+      "reading": "きょう",
+      "meaning": "今天",
+      "pos": "名词",
+      "notes": "こんにち 是另外的读法，多用于「こんにちは」。"
+    },
+    "examples": [{ "jp": "きょうはがっこうです。", "reading": "きょうはがっこうです。", "zh": "今天要去学校。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-ashita",
+    "type": "vocab",
+    "title": "明日",
+    "level": "N5",
+    "tags": ["名词", "时间"],
+    "prerequisites": [],
+    "related": ["vocab-kyou"],
+    "content": {
+      "summary": "明天。读 あした。书面语里还会看到 あす，初学先固定用 あした。",
+      "reading": "あした",
+      "meaning": "明天",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "あしたにほんにいきます。", "reading": "あしたにほんにいきます。", "zh": "明天去日本。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-kinou",
+    "type": "vocab",
+    "title": "昨日",
+    "level": "N5",
+    "tags": ["名词", "时间"],
+    "prerequisites": [],
+    "related": ["vocab-kyou"],
+    "content": {
+      "summary": "昨天。读 きのう。和「今天」「明天」一起记，三个都是特殊读音。",
+      "reading": "きのう",
+      "meaning": "昨天",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "きのういえにいました。", "reading": "きのういえにいました。", "zh": "昨天在家。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-ima",
+    "type": "vocab",
+    "title": "今",
+    "level": "N5",
+    "tags": ["名词", "时间"],
+    "prerequisites": [],
+    "related": ["vocab-kyou"],
+    "content": {
+      "summary": "现在。读 いま。可以单独放在句首，不一定加助词。",
+      "reading": "いま",
+      "meaning": "现在",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "いまがっこうです。", "reading": "いまがっこうです。", "zh": "现在在学校。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-neko",
+    "type": "vocab",
+    "title": "猫",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-inu"],
+    "content": {
+      "summary": "猫。读 ねこ。适合用来练「〜がいます」。",
+      "reading": "ねこ",
+      "meaning": "猫",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "いえにねこがいます。", "reading": "いえにねこがいます。", "zh": "家里有猫。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-inu",
+    "type": "vocab",
+    "title": "犬",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-neko"],
+    "content": {
+      "summary": "狗。读 いぬ。和猫对照记，注意汉字不要写成「大」。",
+      "reading": "いぬ",
+      "meaning": "狗",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "いぬのなまえはポチです。", "reading": "いぬのなまえはポチです。", "zh": "狗的名字是 Pochi。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-taberu",
+    "type": "vocab",
+    "title": "食べる",
+    "level": "N5",
+    "tags": ["动词"],
+    "prerequisites": [],
+    "related": ["vocab-nomu", "grammar-wo", "grammar-masu"],
+    "content": {
+      "summary": "吃。读 たべる。ます形是 たべます，对象用を。",
+      "reading": "たべる",
+      "meaning": "吃",
+      "pos": "动词"
+    },
+    "examples": [{ "jp": "ごはんをたべます。", "reading": "ごはんをたべます。", "zh": "吃饭。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-nomu",
+    "type": "vocab",
+    "title": "飲む",
+    "level": "N5",
+    "tags": ["动词"],
+    "prerequisites": [],
+    "related": ["vocab-taberu", "vocab-mizu"],
+    "content": {
+      "summary": "喝。读 のむ。ます形是 のみます。不要写成 のみます 的辞书形。",
+      "reading": "のむ",
+      "meaning": "喝",
+      "pos": "动词"
+    },
+    "examples": [{ "jp": "みずをのみます。", "reading": "みずをのみます。", "zh": "喝水。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-iku",
+    "type": "vocab",
+    "title": "行く",
+    "level": "N5",
+    "tags": ["动词"],
+    "prerequisites": [],
+    "related": ["grammar-ni", "vocab-nihon"],
+    "content": {
+      "summary": "去。读 いく。ます形是 いきます。目的地用に。",
+      "reading": "いく",
+      "meaning": "去",
+      "pos": "动词"
+    },
+    "examples": [{ "jp": "がっこうにいきます。", "reading": "がっこうにいきます。", "zh": "去学校。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-miru",
+    "type": "vocab",
+    "title": "見る",
+    "level": "N5",
+    "tags": ["动词"],
+    "prerequisites": [],
+    "related": ["vocab-hon"],
+    "content": {
+      "summary": "看。读 みる。ます形是 みます。书、电视、风景都可以做对象。",
+      "reading": "みる",
+      "meaning": "看",
+      "pos": "动词"
+    },
+    "examples": [{ "jp": "ほんをみます。", "reading": "ほんをみます。", "zh": "看书。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-ookii",
+    "type": "vocab",
+    "title": "大きい",
+    "level": "N5",
+    "tags": ["形容词"],
+    "prerequisites": [],
+    "related": ["vocab-chiisai"],
+    "content": {
+      "summary": "大。读 おおきい。直接修饰名词时说 おおきいねこ，句尾说 おおきいです。",
+      "reading": "おおきい",
+      "meaning": "大",
+      "pos": "い形容词"
+    },
+    "examples": [{ "jp": "このいぬはおおきいです。", "reading": "このいぬはおおきいです。", "zh": "这只狗很大。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-chiisai",
+    "type": "vocab",
+    "title": "小さい",
+    "level": "N5",
+    "tags": ["形容词"],
+    "prerequisites": [],
+    "related": ["vocab-ookii"],
+    "content": {
+      "summary": "小。读 ちいさい。和「大きい」成对记。",
+      "reading": "ちいさい",
+      "meaning": "小",
+      "pos": "い形容词"
+    },
+    "examples": [{ "jp": "そのねこはちいさいです。", "reading": "そのねこはちいさいです。", "zh": "那只猫很小。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-suki",
+    "type": "vocab",
+    "title": "好き",
+    "level": "N5",
+    "tags": ["な形容词"],
+    "prerequisites": [],
+    "related": [],
+    "content": {
+      "summary": "喜欢。读 すき。说明喜欢的对象时常用が：ねこがすきです。",
+      "reading": "すき",
+      "meaning": "喜欢",
+      "pos": "な形容词",
+      "notes": "修饰名词时要加な，例如 すきなほん。"
+    },
+    "examples": [{ "jp": "ねこがすきです。", "reading": "ねこがすきです。", "zh": "喜欢猫。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "vocab-namae",
+    "type": "vocab",
+    "title": "名前",
+    "level": "N5",
+    "tags": ["名词"],
+    "prerequisites": [],
+    "related": ["vocab-watashi", "grammar-no"],
+    "content": {
+      "summary": "名字。读 なまえ。表示“谁的名字”时用の：わたしのなまえ。",
+      "reading": "なまえ",
+      "meaning": "名字",
+      "pos": "名词"
+    },
+    "examples": [{ "jp": "わたしのなまえはリンです。", "reading": "わたしのなまえはリンです。", "zh": "我的名字是林。" }],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  }
+]

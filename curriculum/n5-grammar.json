@@ -1,0 +1,214 @@
+[
+  {
+    "id": "grammar-wa",
+    "type": "grammar",
+    "title": "は",
+    "level": "N5",
+    "tags": ["助词"],
+    "prerequisites": [],
+    "related": ["grammar-desu"],
+    "content": {
+      "summary": "「は」把后面要讨论的事物标成话题。",
+      "meaning": "标出句子话题",
+      "pattern": "名词 + は",
+      "explanation": "「は」标出这句话要谈的对象，本身没有“是”的意思。写假名时用は，读作 wa。话题后面还要有「です」或动词，句子才完整。",
+      "notes": "不要把助词は读成 ha。"
+    },
+    "examples": [
+      { "jp": "わたしはがくせいです。", "reading": "わたしはがくせいです。", "zh": "我是学生。" },
+      { "jp": "きょうはがっこうです。", "reading": "きょうはがっこうです。", "zh": "今天要去学校。" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "grammar-desu",
+    "type": "grammar",
+    "title": "です",
+    "level": "N5",
+    "tags": ["句型"],
+    "prerequisites": [],
+    "related": ["grammar-wa"],
+    "content": {
+      "summary": "礼貌地做“A 是 B”这种判断。",
+      "meaning": "做礼貌判断",
+      "pattern": "名词 + です",
+      "explanation": "「です」接在名词或な形容词词干后面，表示礼貌的判断。它不替换句子里的助词。疑问是把か加在です后面。"
+    },
+    "examples": [
+      { "jp": "これはほんです。", "reading": "これはほんです。", "zh": "这是书。" },
+      { "jp": "せんせいはにほんじんです。", "reading": "せんせいはにほんじんです。", "zh": "老师是日本人。" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "grammar-no",
+    "type": "grammar",
+    "title": "の",
+    "level": "N5",
+    "tags": ["助词"],
+    "prerequisites": [],
+    "related": ["vocab-namae"],
+    "content": {
+      "summary": "把两个名词连起来，表示所属或属性。",
+      "meaning": "连接两个名词",
+      "pattern": "名词 + の + 名词",
+      "explanation": "「の」放在两个名词中间。前面的名词修饰后面的名词，可以是所属、性质或来源。它不是动词，后面必须还有一个名词。"
+    },
+    "examples": [
+      { "jp": "わたしのなまえ", "reading": "わたしのなまえ", "zh": "我的名字" },
+      { "jp": "がっこうのともだち", "reading": "がっこうのともだち", "zh": "学校的朋友" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "grammar-wo",
+    "type": "grammar",
+    "title": "を",
+    "level": "N5",
+    "tags": ["助词"],
+    "prerequisites": [],
+    "related": ["vocab-taberu", "vocab-nomu"],
+    "content": {
+      "summary": "标出动作直接作用的对象。",
+      "meaning": "标出动作对象",
+      "pattern": "名词 + を + 动词",
+      "explanation": "「を」接在动作对象后面，读作 o，不读 wo。吃、喝、看、读这类动词的对象用它。去某个地方不用を，用に。"
+    },
+    "examples": [
+      { "jp": "みずをのみます。", "reading": "みずをのみます。", "zh": "喝水。" },
+      { "jp": "ほんをみます。", "reading": "ほんをみます。", "zh": "看书。" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "grammar-ni",
+    "type": "grammar",
+    "title": "に",
+    "level": "N5",
+    "tags": ["助词"],
+    "prerequisites": [],
+    "related": ["vocab-iku", "grammar-de"],
+    "content": {
+      "summary": "表示目的地，也可以表示存在的位置或时间点。",
+      "meaning": "表示时间或目的地",
+      "pattern": "名词 + に",
+      "explanation": "去哪里用「に」：がっこうにいきます。人或其他生物在哪里，也常用「にいます」。具体钟点同样用に。动作发生的场所则用で，不要和に对调。"
+    },
+    "examples": [
+      { "jp": "がっこうにいきます。", "reading": "がっこうにいきます。", "zh": "去学校。" },
+      { "jp": "しちじにおきます。", "reading": "しちじにおきます。", "zh": "七点起床。" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "grammar-de",
+    "type": "grammar",
+    "title": "で",
+    "level": "N5",
+    "tags": ["助词"],
+    "prerequisites": [],
+    "related": ["grammar-ni"],
+    "content": {
+      "summary": "表示动作发生的场所，也可以表示手段。",
+      "meaning": "表示动作发生的场所",
+      "pattern": "名词 + で + 动作",
+      "explanation": "「で」回答“在哪儿做这件事”或“用什么方式”。在家吃饭是「いえでたべます」。坐电车去是「でんしゃでいきます」。只说存在、不说动作时，不用で。"
+    },
+    "examples": [
+      { "jp": "いえでたべます。", "reading": "いえでたべます。", "zh": "在家吃。" },
+      { "jp": "でんしゃでいきます。", "reading": "でんしゃでいきます。", "zh": "坐电车去。" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "grammar-masu",
+    "type": "grammar",
+    "title": "ます",
+    "level": "N5",
+    "tags": ["动词"],
+    "prerequisites": [],
+    "related": ["grammar-masen", "grammar-tai"],
+    "content": {
+      "summary": "把动词变成礼貌的现在或将来肯定。",
+      "meaning": "构成礼貌肯定",
+      "pattern": "动词ます形",
+      "explanation": "「ます」是礼貌体的肯定结尾，可以表示习惯，也可以表示将来。一段动词去掉る再加ます，如 たべる → たべます。五段动词要先变成い段，如 のむ → のみます。",
+      "notes": "ます形不表示过去。过去要另学ました。"
+    },
+    "examples": [
+      { "jp": "あしたにほんにいきます。", "reading": "あしたにほんにいきます。", "zh": "明天去日本。" },
+      { "jp": "みずをのみます。", "reading": "みずをのみます。", "zh": "喝水。" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "grammar-masen",
+    "type": "grammar",
+    "title": "ません",
+    "level": "N5",
+    "tags": ["动词"],
+    "prerequisites": ["grammar-masu"],
+    "related": ["grammar-masu"],
+    "content": {
+      "summary": "ます形的礼貌否定。",
+      "meaning": "构成礼貌否定",
+      "pattern": "动词ます形词干 + ません",
+      "explanation": "把ます换成ません，就是礼貌的否定。句子其余部分不动。询问“不做吗”时再在后面加か。"
+    },
+    "examples": [
+      { "jp": "あさごはんをたべません。", "reading": "あさごはんをたべません。", "zh": "不吃早饭。" },
+      { "jp": "きょうはいきません。", "reading": "きょうはいきません。", "zh": "今天不去。" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "grammar-ka",
+    "type": "grammar",
+    "title": "か",
+    "level": "N5",
+    "tags": ["句型"],
+    "prerequisites": ["grammar-desu"],
+    "related": ["grammar-desu"],
+    "content": {
+      "summary": "加在句尾，把陈述变成疑问。",
+      "meaning": "把句子变成疑问",
+      "pattern": "句子 + か",
+      "explanation": "礼貌疑问把か放在です或ます后面，句尾用问号。语序不用倒装。か前面一般不再加吗、呢这类中文语气词。"
+    },
+    "examples": [
+      { "jp": "これはほんですか。", "reading": "これはほんですか。", "zh": "这是书吗？" },
+      { "jp": "がっこうにいきますか。", "reading": "がっこうにいきますか。", "zh": "去学校吗？" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  },
+  {
+    "id": "grammar-tai",
+    "type": "grammar",
+    "title": "たい",
+    "level": "N5",
+    "tags": ["动词"],
+    "prerequisites": ["grammar-masu"],
+    "related": ["grammar-masu"],
+    "content": {
+      "summary": "表示说话人想做某事。",
+      "meaning": "表示想做某事",
+      "pattern": "ます形词干 + たい",
+      "explanation": "去掉ます，加上たい，表示“想做”。礼貌句尾再加です：いきたいです。たい主要说自己的愿望，问别人时常改得更委婉。对象有时用が，初学阶段先把形变对。"
+    },
+    "examples": [
+      { "jp": "にほんにいきたいです。", "reading": "にほんにいきたいです。", "zh": "想去日本。" },
+      { "jp": "みずがのみたいです。", "reading": "みずがのみたいです。", "zh": "想喝水。" }
+    ],
+    "source": { "name": "日语学习工作台原创讲解", "license": "CC0-1.0" },
+    "revision": 1
+  }
+]
