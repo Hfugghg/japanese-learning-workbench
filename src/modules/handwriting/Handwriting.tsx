@@ -4,12 +4,13 @@ import { PageHeader, Panel, SecondaryButton } from '../../components/ui'
 import { getCatalog } from '../../curriculum/catalog'
 import { db, logActivity } from '../../database/db'
 import { drawInk, sliceByTime, type InkMode, type InkPoint } from '../../handwriting-engine/draw'
+import { CopySheet } from './CopySheet'
 
 interface SavedStroke {
   id?: number
   createdAt: number
   strokes: InkPoint[][]
-  mode: InkMode
+  mode: InkMode | 'sheet'
 }
 
 export function Handwriting() {
@@ -19,6 +20,7 @@ export function Handwriting() {
   const initial = catalog.find((item) => item.id === requested) ?? catalog[0]
   const [itemId, setItemId] = useState(initial?.id ?? '')
   const [mode, setMode] = useState<InkMode>('trace')
+  const [sheet, setSheet] = useState(false)
   const [reveal, setReveal] = useState(false)
   const [saved, setSaved] = useState<SavedStroke[]>([])
   const [message, setMessage] = useState('')
@@ -36,7 +38,9 @@ export function Handwriting() {
   const rowItems = catalog.filter((entry) => entry.content.script === script && entry.tags.includes(row))
 
   function redraw(strokes = strokesRef.current) {
-    drawInk(canvasRef.current as HTMLCanvasElement, strokes, item?.title ?? '', mode, reveal)
+    const canvas = canvasRef.current
+    if (!canvas) return
+    drawInk(canvas, strokes, item?.title ?? '', mode, reveal)
   }
 
   useEffect(() => {
@@ -48,13 +52,13 @@ export function Handwriting() {
   }, [itemId])
 
   useEffect(() => {
-    if (!canvasRef.current || playing) return
+    if (!canvasRef.current || playing || sheet) return
     redraw()
   })
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas || sheet) return
     const observer = new ResizeObserver(() => {
       if (!playing) redraw()
     })
@@ -74,9 +78,9 @@ export function Handwriting() {
           [...rows]
             .sort((a, b) => b.createdAt - a.createdAt)
             .slice(0, 8)
-            .map((row) => ({
-              ...row,
-              strokes: row.strokes.map((stroke) => stroke.map((point) => ({ ...point, pressure: point.pressure ?? 0.5 }))),
+            .map((entry) => ({
+              ...entry,
+              strokes: entry.strokes.map((stroke) => stroke.map((point) => ({ ...point, pressure: point.pressure ?? 0.5 }))),
             })),
         )
       })
@@ -124,7 +128,9 @@ export function Handwriting() {
     setPlaying(true)
     const frame = (now: number) => {
       const elapsed = now - started
-      drawInk(canvasRef.current as HTMLCanvasElement, sliceByTime(source, elapsed), item?.title ?? '', mode, reveal)
+      const canvas = canvasRef.current
+      if (!canvas) return
+      drawInk(canvas, sliceByTime(source, elapsed), item?.title ?? '', mode, reveal)
       if (elapsed < duration) playRef.current = requestAnimationFrame(frame)
       else {
         strokesRef.current = source
@@ -182,99 +188,113 @@ export function Handwriting() {
     <div>
       <PageHeader
         title="手写"
-        lede="描红、临摹和默写都只记录你的笔迹。笔的压力会改变粗细。这里还不能判断笔顺对不对。"
+        lede={sheet ? '左边描，右边抄。一页可以排多行，空格向右一直加。' : '描红、临摹和默写都只记录你的笔迹。笔的压力会改变粗细。这里还不能判断笔顺对不对。'}
       />
       <div className="mb-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setScript('hiragana')} className={chip(script === 'hiragana')}>
-          平假名
-        </button>
-        <button type="button" onClick={() => setScript('katakana')} className={chip(script === 'katakana')}>
-          片假名
-        </button>
-        <button type="button" onClick={() => setMode('trace')} className={chip(mode === 'trace')}>
+        {sheet ? null : (
+          <>
+            <button type="button" onClick={() => setScript('hiragana')} className={chip(script === 'hiragana')}>
+              平假名
+            </button>
+            <button type="button" onClick={() => setScript('katakana')} className={chip(script === 'katakana')}>
+              片假名
+            </button>
+          </>
+        )}
+        <button type="button" onClick={() => { setSheet(false); setMode('trace') }} className={chip(!sheet && mode === 'trace')}>
           描红
         </button>
-        <button type="button" onClick={() => setMode('copy')} className={chip(mode === 'copy')}>
+        <button type="button" onClick={() => { setSheet(false); setMode('copy') }} className={chip(!sheet && mode === 'copy')}>
           临摹
         </button>
-        <button type="button" onClick={() => setMode('recall')} className={chip(mode === 'recall')}>
+        <button type="button" onClick={() => { setSheet(false); setMode('recall') }} className={chip(!sheet && mode === 'recall')}>
           默写
         </button>
+        <button type="button" onClick={() => setSheet(true)} className={chip(sheet)}>
+          抄写
+        </button>
       </div>
-      <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
-        {rowItems.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            onClick={() => setItemId(entry.id)}
-            className={`grid h-12 w-12 shrink-0 place-items-center rounded-md border font-jp text-2xl ${
-              entry.id === item?.id ? 'border-teal bg-teal text-white' : 'border-line bg-card'
-            }`}
-          >
-            {entry.title}
-          </button>
-        ))}
-      </div>
-      <Panel className="p-3">
-        <canvas
-          ref={canvasRef}
-          className="h-[420px] w-full touch-none rounded-md bg-card"
-          onPointerDown={pointerDown}
-          onPointerMove={pointerMove}
-          onPointerUp={pointerUp}
-          onPointerCancel={pointerUp}
-        />
-        <div className="mt-3 flex flex-wrap gap-2">
-          <SecondaryButton type="button" onClick={undo}>
-            撤销
-          </SecondaryButton>
-          <SecondaryButton type="button" onClick={redo}>
-            重做
-          </SecondaryButton>
-          <SecondaryButton type="button" onClick={clear}>
-            清空
-          </SecondaryButton>
-          <SecondaryButton type="button" onClick={play}>
-            回放
-          </SecondaryButton>
-          {mode === 'recall' ? (
-            <SecondaryButton type="button" onClick={() => setReveal((value) => !value)}>
-              {reveal ? '隐藏对照' : '对照'}
-            </SecondaryButton>
-          ) : null}
-          <SecondaryButton type="button" onClick={() => void save()}>
-            保存笔迹
-          </SecondaryButton>
-        </div>
-        {message ? <p className="mt-3 text-sm leading-6 text-muted">{message}</p> : null}
-      </Panel>
-      {saved.length > 0 ? (
-        <section className="mt-4">
-          <h2 className="mb-2 text-sm font-semibold">这个字最近保存的笔迹</h2>
-          <ul className="space-y-2">
-            {saved.map((entry) => (
-              <li key={entry.id} className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-muted">
-                  {new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', month: 'numeric', day: 'numeric' }).format(entry.createdAt)}
-                  {' · '}
-                  {entry.mode === 'trace' ? '描红' : entry.mode === 'copy' ? '临摹' : '默写'}
-                </span>
-                <button
-                  type="button"
-                  className="text-teal"
-                  onClick={() => {
-                    strokesRef.current = entry.strokes.map((stroke) => stroke.map((point) => ({ ...point, pressure: point.pressure ?? 0.5 })))
-                    setMode(entry.mode)
-                    bump()
-                  }}
-                >
-                  放回画布
-                </button>
-              </li>
+      {sheet ? (
+        <CopySheet />
+      ) : (
+        <>
+          <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
+            {rowItems.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                onClick={() => setItemId(entry.id)}
+                className={`grid h-12 w-12 shrink-0 place-items-center rounded-md border font-jp text-2xl ${
+                  entry.id === item?.id ? 'border-teal bg-teal text-white' : 'border-line bg-card'
+                }`}
+              >
+                {entry.title}
+              </button>
             ))}
-          </ul>
-        </section>
-      ) : null}
+          </div>
+          <Panel className="p-3">
+            <canvas
+              ref={canvasRef}
+              className="h-[420px] w-full touch-none rounded-md bg-card"
+              onPointerDown={pointerDown}
+              onPointerMove={pointerMove}
+              onPointerUp={pointerUp}
+              onPointerCancel={pointerUp}
+            />
+            <div className="mt-3 flex flex-wrap gap-2">
+              <SecondaryButton type="button" onClick={undo}>
+                撤销
+              </SecondaryButton>
+              <SecondaryButton type="button" onClick={redo}>
+                重做
+              </SecondaryButton>
+              <SecondaryButton type="button" onClick={clear}>
+                清空
+              </SecondaryButton>
+              <SecondaryButton type="button" onClick={play}>
+                回放
+              </SecondaryButton>
+              {mode === 'recall' ? (
+                <SecondaryButton type="button" onClick={() => setReveal((value) => !value)}>
+                  {reveal ? '隐藏对照' : '对照'}
+                </SecondaryButton>
+              ) : null}
+              <SecondaryButton type="button" onClick={() => void save()}>
+                保存笔迹
+              </SecondaryButton>
+            </div>
+            {message ? <p className="mt-3 text-sm leading-6 text-muted">{message}</p> : null}
+          </Panel>
+          {saved.length > 0 ? (
+            <section className="mt-4">
+              <h2 className="mb-2 text-sm font-semibold">这个字最近保存的笔迹</h2>
+              <ul className="space-y-2">
+                {saved.map((entry) => (
+                  <li key={entry.id} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-muted">
+                      {new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', month: 'numeric', day: 'numeric' }).format(entry.createdAt)}
+                      {' · '}
+                      {entry.mode === 'trace' ? '描红' : entry.mode === 'copy' ? '临摹' : entry.mode === 'sheet' ? '抄写' : '默写'}
+                    </span>
+                    <button
+                      type="button"
+                      className="text-teal"
+                      onClick={() => {
+                        if (entry.mode === 'sheet') return
+                        strokesRef.current = entry.strokes.map((stroke) => stroke.map((point) => ({ ...point, pressure: point.pressure ?? 0.5 })))
+                        setMode(entry.mode)
+                        bump()
+                      }}
+                    >
+                      {entry.mode === 'sheet' ? '抄写页的笔迹' : '放回画布'}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </>
+      )}
     </div>
   )
 }

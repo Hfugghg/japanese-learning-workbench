@@ -35,7 +35,7 @@ const activitySchema = z.object({
 const strokeSchema = z.object({
   char: z.string(),
   itemId: z.string().optional(),
-  mode: z.enum(['trace', 'copy', 'recall']),
+  mode: z.enum(['trace', 'copy', 'recall', 'sheet']),
   strokes: z.array(z.array(z.object({ x: z.number(), y: z.number(), t: z.number(), pressure: z.number().optional() }))),
   createdAt: z.number(),
 })
@@ -68,7 +68,7 @@ export interface ActivityInput {
 export interface StrokeInput {
   char: string
   itemId?: string
-  mode: 'trace' | 'copy' | 'recall'
+  mode: 'trace' | 'copy' | 'recall' | 'sheet'
   strokes: { x: number; y: number; t: number; pressure?: number }[][]
   createdAt: number
 }
