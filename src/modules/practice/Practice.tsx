@@ -80,7 +80,7 @@ export function Practice() {
         title="练习"
         lede={scope === 'listen' ? '听辨题的选项多半是读音或假名，汉语选项较少。选完先看每个选项的解析，不会自动进入下一题。读音用的是这台设备的日语语音。' : '每题四个选项。答完会写入学习记录，并决定下一次复习时间。'}
       />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         {SCOPES.map((item) => (
           <button
             key={item.id}
@@ -91,6 +91,9 @@ export function Practice() {
             {item.label}
           </button>
         ))}
+        <Link to="/exam" className="min-h-10 px-1 py-2 text-sm text-teal">
+          小测和考试
+        </Link>
       </div>
       {scope === 'listen' ? (
         mixed ? (

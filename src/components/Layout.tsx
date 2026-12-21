@@ -7,6 +7,7 @@ const LINKS = [
   { to: '/practice', label: '练习', end: false },
   { to: '/handwriting', label: '手写', end: false },
   { to: '/review', label: '复习', end: false },
+  { to: '/exam', label: '测验', end: false },
   { to: '/ai', label: 'AI 教师', end: false },
   { to: '/settings', label: '设置', end: false },
 ]

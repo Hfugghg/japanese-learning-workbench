@@ -98,7 +98,7 @@ export function AiTeacher() {
     <div>
       <PageHeader
         title="AI 教师"
-        lede="讲解和出题都走你自己配置的模型。生成的题目只在这一页显示，不会改课程内容。"
+        lede="讲解和单题出题走你配置的模型。成套的小测和考试在「测验」里，会先写 JSON 再核对。生成的题目不会改课程内容。"
       />
       <Panel className="mb-4 p-4">
         <label className="block text-sm">

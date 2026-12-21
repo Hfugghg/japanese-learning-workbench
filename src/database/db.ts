@@ -8,6 +8,7 @@ import {
   type BackupData,
   type StrokeInput,
 } from './backup'
+import type { PaperLevel } from '../ai/paper'
 import type { ProviderId } from '../ai/providers'
 
 export interface SettingsRecord {
@@ -30,12 +31,19 @@ export interface StrokeRecord extends StrokeInput {
   id?: number
 }
 
+export interface ProgressRecord {
+  id: 'learner'
+  level: PaperLevel
+  updatedAt: number
+}
+
 class JLDB extends Dexie {
   settings!: Table<SettingsRecord, string>
   reviews!: Table<ReviewState, string>
   attempts!: Table<AttemptRecord, number>
   activities!: Table<ActivityRecord, number>
   strokes!: Table<StrokeRecord, number>
+  progress!: Table<ProgressRecord, string>
 
   constructor() {
     super('jlwb')
@@ -45,6 +53,9 @@ class JLDB extends Dexie {
       attempts: '++id, itemId, createdAt',
       activities: '++id, createdAt',
       strokes: '++id, char, createdAt',
+    })
+    this.version(2).stores({
+      progress: 'id',
     })
   }
 }
@@ -65,6 +76,14 @@ export async function getSettings(): Promise<SettingsRecord> {
 
 export async function saveSettings(settings: SettingsRecord): Promise<void> {
   await db.settings.put({ ...settings, id: 'app' })
+}
+
+export async function getProgress(): Promise<ProgressRecord> {
+  return (await db.progress.get('learner')) ?? { id: 'learner', level: 'N5', updatedAt: Date.now() }
+}
+
+export async function saveProgress(level: PaperLevel): Promise<void> {
+  await db.progress.put({ id: 'learner', level, updatedAt: Date.now() })
 }
 
 export async function logActivity(type: string, title: string, itemId?: string): Promise<void> {

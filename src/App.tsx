@@ -4,6 +4,7 @@ import { AiTeacher } from './modules/ai/AiTeacher'
 import { CourseDetail } from './modules/courses/CourseDetail'
 import { Courses } from './modules/courses/Courses'
 import { Dashboard } from './modules/dashboard/Dashboard'
+import { Exam } from './modules/exam/Exam'
 import { Handwriting } from './modules/handwriting/Handwriting'
 import { KanjiPractice } from './modules/handwriting/KanjiPractice'
 import { Library } from './modules/library/Library'
@@ -25,6 +26,7 @@ export function App() {
           <Route path="practice" element={<Practice />} />
           <Route path="handwriting" element={<WritingRoute />} />
           <Route path="review" element={<Review />} />
+          <Route path="exam" element={<Exam />} />
           <Route path="ai" element={<AiTeacher />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Dashboard />} />

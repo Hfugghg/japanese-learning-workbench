@@ -114,11 +114,11 @@ export async function streamChat(
   if (tail) onDelta(tail)
 }
 
-export async function completeChat(settings: ProviderSettings, messages: ChatMessage[]): Promise<string> {
+export async function completeChat(settings: ProviderSettings, messages: ChatMessage[], timeoutMs = 45000): Promise<string> {
   let text = ''
   await streamChat(settings, messages, (delta) => {
     text += delta
-  }, AbortSignal.timeout(45000))
+  }, AbortSignal.timeout(timeoutMs))
   return text
 }
 

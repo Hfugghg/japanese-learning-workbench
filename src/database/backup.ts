@@ -18,7 +18,7 @@ export const reviewStateSchema = z.object({
 
 const attemptSchema = z.object({
   itemId: z.string(),
-  kind: z.enum(['practice', 'review']),
+  kind: z.enum(['practice', 'review', 'quiz', 'exam']),
   correct: z.boolean(),
   prompt: z.string(),
   answer: z.string(),
@@ -51,7 +51,7 @@ export const backupSchema = z.object({
 
 export interface AttemptInput {
   itemId: string
-  kind: 'practice' | 'review'
+  kind: 'practice' | 'review' | 'quiz' | 'exam'
   correct: boolean
   prompt: string
   answer: string

@@ -65,6 +65,9 @@ export function Dashboard() {
               <Link to="/library" className="text-sm text-teal">
                 词表
               </Link>
+              <Link to="/exam" className="text-sm text-teal">
+                测验
+              </Link>
             </div>
           </div>
           <ul className="divide-y divide-line">
