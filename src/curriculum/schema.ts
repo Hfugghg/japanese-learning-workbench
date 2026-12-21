@@ -46,6 +46,7 @@ export const gojuonSchema = z.object({
         hira: z.string().min(1),
         kata: z.string().min(1),
         row: z.string().min(1),
+        note: z.string().optional(),
       }),
     )
     .min(46),

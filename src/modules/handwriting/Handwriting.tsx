@@ -3,20 +3,13 @@ import { useSearchParams } from 'react-router'
 import { PageHeader, Panel, SecondaryButton } from '../../components/ui'
 import { getCatalog } from '../../curriculum/catalog'
 import { db, logActivity } from '../../database/db'
-
-interface Point {
-  x: number
-  y: number
-  t: number
-}
-
-type Mode = 'trace' | 'copy'
+import { drawInk, sliceByTime, type InkMode, type InkPoint } from '../../handwriting-engine/draw'
 
 interface SavedStroke {
   id?: number
   createdAt: number
-  strokes: Point[][]
-  mode: Mode
+  strokes: InkPoint[][]
+  mode: InkMode
 }
 
 export function Handwriting() {
@@ -25,36 +18,49 @@ export function Handwriting() {
   const requested = params.get('item')
   const initial = catalog.find((item) => item.id === requested) ?? catalog[0]
   const [itemId, setItemId] = useState(initial?.id ?? '')
-  const [mode, setMode] = useState<Mode>('trace')
+  const [mode, setMode] = useState<InkMode>('trace')
+  const [reveal, setReveal] = useState(false)
   const [saved, setSaved] = useState<SavedStroke[]>([])
   const [message, setMessage] = useState('')
+  const [playing, setPlaying] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const strokesRef = useRef<Point[][]>([])
+  const strokesRef = useRef<InkPoint[][]>([])
+  const redoRef = useRef<InkPoint[][]>([])
   const drawingRef = useRef(false)
+  const playRef = useRef(0)
   const [tick, setTick] = useState(0)
 
   const item = catalog.find((entry) => entry.id === itemId) ?? catalog[0]
-  const row = item?.tags.find((tag) => tag.endsWith('行')) ?? 'あ行'
+  const row = item?.tags.find((tag) => tag.endsWith('行') || tag.includes('行')) ?? 'あ行'
   const script = item?.content.script ?? 'hiragana'
   const rowItems = catalog.filter((entry) => entry.content.script === script && entry.tags.includes(row))
 
+  function redraw(strokes = strokesRef.current) {
+    drawInk(canvasRef.current as HTMLCanvasElement, strokes, item?.title ?? '', mode, reveal)
+  }
+
   useEffect(() => {
     strokesRef.current = []
+    redoRef.current = []
     drawingRef.current = false
+    setReveal(false)
     setTick((value) => value + 1)
   }, [itemId])
 
   useEffect(() => {
-    draw(canvasRef.current, strokesRef.current, item?.title ?? '', mode)
-  }, [tick, item?.title, mode])
+    if (!canvasRef.current || playing) return
+    redraw()
+  })
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const observer = new ResizeObserver(() => draw(canvas, strokesRef.current, item?.title ?? '', mode))
+    const observer = new ResizeObserver(() => {
+      if (!playing) redraw()
+    })
     observer.observe(canvas)
     return () => observer.disconnect()
-  }, [item?.title, mode])
+  })
 
   useEffect(() => {
     let alive = true
@@ -64,23 +70,69 @@ export function Handwriting() {
       .toArray()
       .then((rows) => {
         if (!alive) return
-        const newest = [...rows].sort((a, b) => b.createdAt - a.createdAt).slice(0, 8)
-        setSaved(newest)
+        setSaved(
+          [...rows]
+            .sort((a, b) => b.createdAt - a.createdAt)
+            .slice(0, 8)
+            .map((row) => ({
+              ...row,
+              strokes: row.strokes.map((stroke) => stroke.map((point) => ({ ...point, pressure: point.pressure ?? 0.5 }))),
+            })),
+        )
       })
     return () => {
       alive = false
     }
   }, [item?.title, tick])
 
-  function undo() {
-    strokesRef.current = strokesRef.current.slice(0, -1)
+  useEffect(() => () => cancelAnimationFrame(playRef.current), [])
+
+  function bump() {
     setTick((value) => value + 1)
+  }
+
+  function undo() {
+    const stroke = strokesRef.current.pop()
+    if (!stroke) return
+    redoRef.current.push(stroke)
+    bump()
+  }
+
+  function redo() {
+    const stroke = redoRef.current.pop()
+    if (!stroke) return
+    strokesRef.current.push(stroke)
+    bump()
   }
 
   function clear() {
     strokesRef.current = []
+    redoRef.current = []
     setMessage('')
-    setTick((value) => value + 1)
+    bump()
+  }
+
+  function play() {
+    const source = strokesRef.current.map((stroke) => stroke.map((point) => ({ ...point })))
+    const flat = source.flat()
+    if (flat.length < 2) {
+      setMessage('先写一笔，再回放。')
+      return
+    }
+    const duration = Math.max(400, flat[flat.length - 1].t - flat[0].t)
+    const started = performance.now()
+    setPlaying(true)
+    const frame = (now: number) => {
+      const elapsed = now - started
+      drawInk(canvasRef.current as HTMLCanvasElement, sliceByTime(source, elapsed), item?.title ?? '', mode, reveal)
+      if (elapsed < duration) playRef.current = requestAnimationFrame(frame)
+      else {
+        strokesRef.current = source
+        setPlaying(false)
+        bump()
+      }
+    }
+    playRef.current = requestAnimationFrame(frame)
   }
 
   async function save() {
@@ -96,38 +148,42 @@ export function Handwriting() {
       createdAt: Date.now(),
     })
     await logActivity('保存笔迹', item.title, item.id)
-    setMessage('已保存在这台浏览器里。')
-    setTick((value) => value + 1)
-  }
-
-  function replay(entry: SavedStroke) {
-    strokesRef.current = entry.strokes.map((stroke) => stroke.map((point) => ({ ...point })))
-    setMode(entry.mode)
-    setTick((value) => value + 1)
+    setMessage('已保存在这台浏览器里。回放的是你自己的笔迹，不是标准笔顺。')
+    bump()
   }
 
   function pointerDown(event: PointerEvent<HTMLCanvasElement>) {
+    if (playing) return
     event.currentTarget.setPointerCapture(event.pointerId)
     drawingRef.current = true
+    redoRef.current = []
     strokesRef.current = [...strokesRef.current, [locate(event)]]
-    draw(canvasRef.current, strokesRef.current, item?.title ?? '', mode)
+    redraw()
   }
 
   function pointerMove(event: PointerEvent<HTMLCanvasElement>) {
-    if (!drawingRef.current) return
+    if (!drawingRef.current || playing) return
     const stroke = strokesRef.current[strokesRef.current.length - 1]
     if (!stroke) return
     stroke.push(locate(event))
-    draw(canvasRef.current, strokesRef.current, item?.title ?? '', mode)
+    redraw()
   }
 
   function pointerUp() {
     drawingRef.current = false
   }
 
+  function setScript(next: 'hiragana' | 'katakana') {
+    const same = catalog.find((entry) => entry.content.script === next && entry.content.romaji === item?.content.romaji)
+    if (same) setItemId(same.id)
+  }
+
   return (
     <div>
-      <PageHeader title="手写" lede="描红对照浅色字形，临摹只在角落留一个参考。这里不判断写得对不对，只把笔迹留下来。" />
+      <PageHeader
+        title="手写"
+        lede="描红、临摹和默写都只记录你的笔迹。笔的压力会改变粗细。这里还不能判断笔顺对不对。"
+      />
       <div className="mb-4 flex flex-wrap gap-2">
         <button type="button" onClick={() => setScript('hiragana')} className={chip(script === 'hiragana')}>
           平假名
@@ -140,6 +196,9 @@ export function Handwriting() {
         </button>
         <button type="button" onClick={() => setMode('copy')} className={chip(mode === 'copy')}>
           临摹
+        </button>
+        <button type="button" onClick={() => setMode('recall')} className={chip(mode === 'recall')}>
+          默写
         </button>
       </div>
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
@@ -169,14 +228,25 @@ export function Handwriting() {
           <SecondaryButton type="button" onClick={undo}>
             撤销
           </SecondaryButton>
+          <SecondaryButton type="button" onClick={redo}>
+            重做
+          </SecondaryButton>
           <SecondaryButton type="button" onClick={clear}>
             清空
           </SecondaryButton>
+          <SecondaryButton type="button" onClick={play}>
+            回放
+          </SecondaryButton>
+          {mode === 'recall' ? (
+            <SecondaryButton type="button" onClick={() => setReveal((value) => !value)}>
+              {reveal ? '隐藏对照' : '对照'}
+            </SecondaryButton>
+          ) : null}
           <SecondaryButton type="button" onClick={() => void save()}>
             保存笔迹
           </SecondaryButton>
         </div>
-        {message ? <p className="mt-3 text-sm text-muted">{message}</p> : null}
+        {message ? <p className="mt-3 text-sm leading-6 text-muted">{message}</p> : null}
       </Panel>
       {saved.length > 0 ? (
         <section className="mt-4">
@@ -187,9 +257,17 @@ export function Handwriting() {
                 <span className="text-muted">
                   {new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', month: 'numeric', day: 'numeric' }).format(entry.createdAt)}
                   {' · '}
-                  {entry.mode === 'trace' ? '描红' : '临摹'}
+                  {entry.mode === 'trace' ? '描红' : entry.mode === 'copy' ? '临摹' : '默写'}
                 </span>
-                <button type="button" className="text-teal" onClick={() => replay(entry)}>
+                <button
+                  type="button"
+                  className="text-teal"
+                  onClick={() => {
+                    strokesRef.current = entry.strokes.map((stroke) => stroke.map((point) => ({ ...point, pressure: point.pressure ?? 0.5 })))
+                    setMode(entry.mode)
+                    bump()
+                  }}
+                >
                   放回画布
                 </button>
               </li>
@@ -199,67 +277,14 @@ export function Handwriting() {
       ) : null}
     </div>
   )
-
-  function setScript(next: 'hiragana' | 'katakana') {
-    const same = catalog.find((entry) => entry.content.script === next && entry.content.romaji === item?.content.romaji)
-    if (same) setItemId(same.id)
-  }
 }
 
 function chip(active: boolean): string {
   return `min-h-10 rounded-md px-3 text-sm ${active ? 'bg-ink text-paper' : 'border border-line bg-card'}`
 }
 
-function locate(event: PointerEvent<HTMLCanvasElement>): Point {
+function locate(event: PointerEvent<HTMLCanvasElement>): InkPoint {
   const rect = event.currentTarget.getBoundingClientRect()
-  return { x: event.clientX - rect.left, y: event.clientY - rect.top, t: event.timeStamp }
-}
-
-function draw(canvas: HTMLCanvasElement | null, strokes: Point[][], char: string, mode: Mode) {
-  if (!canvas) return
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-  const rect = canvas.getBoundingClientRect()
-  const dpr = window.devicePixelRatio || 1
-  const width = Math.max(1, rect.width)
-  const height = Math.max(1, rect.height)
-  canvas.width = Math.round(width * dpr)
-  canvas.height = Math.round(height * dpr)
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, width, height)
-  ctx.fillStyle = '#f7f4ee'
-  ctx.fillRect(0, 0, width, height)
-  ctx.strokeStyle = '#e3dcd0'
-  ctx.lineWidth = 1
-  ctx.strokeRect(12, 12, width - 24, height - 24)
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  if (mode === 'trace') {
-    ctx.globalAlpha = 0.28
-    ctx.fillStyle = '#8a8175'
-    ctx.font = `700 ${Math.min(width, height) * 0.58}px "Hiragino Sans", "Yu Gothic", sans-serif`
-    ctx.fillText(char, width / 2, height / 2)
-    ctx.globalAlpha = 1
-  } else {
-    ctx.globalAlpha = 1
-    ctx.fillStyle = '#1a2332'
-    ctx.font = '600 64px "Hiragino Sans", "Yu Gothic", sans-serif'
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'top'
-    ctx.fillText(char, 24, 24)
-    ctx.fillStyle = '#6d645b'
-    ctx.font = '14px sans-serif'
-    ctx.fillText('临摹参考', 24, 96)
-  }
-  ctx.strokeStyle = '#1a2332'
-  ctx.lineWidth = 3.5
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  for (const stroke of strokes) {
-    if (stroke.length === 0) continue
-    ctx.beginPath()
-    ctx.moveTo(stroke[0].x, stroke[0].y)
-    for (const point of stroke.slice(1)) ctx.lineTo(point.x, point.y)
-    ctx.stroke()
-  }
+  const pressure = event.pointerType === 'pen' ? event.pressure || 0.5 : event.pressure || 0.45
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top, t: event.timeStamp, pressure }
 }

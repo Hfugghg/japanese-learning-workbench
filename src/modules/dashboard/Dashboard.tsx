@@ -47,7 +47,7 @@ export function Dashboard() {
     <div>
       <PageHeader
         title="今天学什么"
-        lede="先认一个知识点，做一道题，再让它进入复习。记录只保存在这台浏览器里。"
+        lede="先认一个自编知识点，或者打开 N5–N1 词表。记录只保存在这台浏览器里。"
       />
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="待复习" value={due.length} />
@@ -58,9 +58,14 @@ export function Dashboard() {
         <Panel className="p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold">建议新学</h2>
-            <Link to="/courses" className="text-sm text-teal">
-              全部课程
-            </Link>
+            <div className="flex gap-3">
+              <Link to="/courses" className="text-sm text-teal">
+                自编课程
+              </Link>
+              <Link to="/library" className="text-sm text-teal">
+                词表
+              </Link>
+            </div>
           </div>
           <ul className="divide-y divide-line">
             {suggestions.map((item) => (

@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router'
 const LINKS = [
   { to: '/', label: '首页', end: true },
   { to: '/courses', label: '课程', end: false },
+  { to: '/library', label: '词表', end: false },
   { to: '/practice', label: '练习', end: false },
   { to: '/handwriting', label: '手写', end: false },
   { to: '/review', label: '复习', end: false },

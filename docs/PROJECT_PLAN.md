@@ -2,8 +2,7 @@
 
 > 项目英文名：Japanese Learning Workbench（JLWB）  
 > 仓库：Hfugghg/japanese-learning-workbench  
-> 文档状态：规划基线 v0.1  
-> 当前目标：先确定产品边界、信息架构、技术方案与实施顺序，再进入可运行版本开发。
+> 文档状态：规划基线仍有效；实现进度见 [STATUS.md](STATUS.md)，不要把下面的里程碑全部当成已完成。
 
 ## 1. 产品定位
 

@@ -32,7 +32,7 @@ export function buildKanaItems(doc: GojuonDoc): KnowledgeItem[] {
           romaji: row.romaji,
           reading: entry.glyph,
           script: entry.script,
-          notes: '描红只对照字形，不判断笔顺对错。',
+          notes: [row.note, '描红对照字形。笔顺对错这一版不判断。'].filter(Boolean).join(''),
         },
         examples: [
           {

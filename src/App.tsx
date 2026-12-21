@@ -1,10 +1,12 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes, useSearchParams } from 'react-router'
 import { Layout } from './components/Layout'
 import { AiTeacher } from './modules/ai/AiTeacher'
 import { CourseDetail } from './modules/courses/CourseDetail'
 import { Courses } from './modules/courses/Courses'
 import { Dashboard } from './modules/dashboard/Dashboard'
 import { Handwriting } from './modules/handwriting/Handwriting'
+import { KanjiPractice } from './modules/handwriting/KanjiPractice'
+import { Library } from './modules/library/Library'
 import { Practice } from './modules/practice/Practice'
 import { Review } from './modules/review/Review'
 import { Settings } from './modules/settings/Settings'
@@ -19,8 +21,9 @@ export function App() {
           <Route index element={<Dashboard />} />
           <Route path="courses" element={<Courses />} />
           <Route path="courses/:id" element={<CourseDetail />} />
+          <Route path="library" element={<Library />} />
           <Route path="practice" element={<Practice />} />
-          <Route path="handwriting" element={<Handwriting />} />
+          <Route path="handwriting" element={<WritingRoute />} />
           <Route path="review" element={<Review />} />
           <Route path="ai" element={<AiTeacher />} />
           <Route path="settings" element={<Settings />} />
@@ -29,4 +32,9 @@ export function App() {
       </Routes>
     </BrowserRouter>
   )
+}
+
+function WritingRoute() {
+  const [params] = useSearchParams()
+  return params.get('kanji') ? <KanjiPractice /> : <Handwriting />
 }
