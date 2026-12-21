@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { PAPER_LEVELS, kindLabel, mistakeLines, nextLevel, parsePaper, type Paper, type PaperLevel, type PaperMode } from '../../ai/paper'
-import { buildPaperCheckPrompt, buildPaperPrompt, buildSystemPrompt } from '../../ai/prompts'
+import { PAPER_LEVELS, kindLabel, mistakeLines, nextLevel, parsePaper, parseWritingGrade, type Paper, type PaperLevel, type PaperMode, type WritingGrade } from '../../ai/paper'
+import { buildPaperCheckPrompt, buildPaperPrompt, buildSystemPrompt, buildWritingGradePrompt } from '../../ai/prompts'
 import { completeChat } from '../../ai/providers'
 import { PageHeader, Panel, PrimaryButton, SecondaryButton } from '../../components/ui'
 import { db, getProgress, getSettings, logActivity, saveProgress } from '../../database/db'
@@ -17,6 +17,10 @@ export function Exam() {
   const [paper, setPaper] = useState<Paper | null>(null)
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
+  const [draft, setDraft] = useState('')
+  const [grade, setGrade] = useState<WritingGrade | null>(null)
+  const [grading, setGrading] = useState(false)
+  const [gradeError, setGradeError] = useState('')
   const [correctCount, setCorrectCount] = useState(0)
   const [wrongs, setWrongs] = useState<string[]>([])
 
@@ -34,6 +38,9 @@ export function Exam() {
     setPaper(null)
     setIndex(0)
     setPicked(null)
+    setDraft('')
+    setGrade(null)
+    setGradeError('')
     setCorrectCount(0)
     setWrongs([])
     try {
@@ -94,6 +101,45 @@ export function Exam() {
     })
   }
 
+  async function gradeOpen() {
+    if (!question || grade || grading) return
+    const text = draft.trim()
+    if (!text) {
+      setGradeError('先写一点再提交。')
+      return
+    }
+    setGrading(true)
+    setGradeError('')
+    try {
+      const settings = await getSettings()
+      const raw = await completeChat(settings, [
+        { role: 'system', content: '你只批改日语，按给定级别给分。' },
+        { role: 'user', content: buildWritingGradePrompt({ level, kind: question.kind, prompt: question.prompt, answer: text }) },
+      ], 60000)
+      const parsed = parseWritingGrade(raw)
+      if (!parsed.ok) {
+        setGradeError(`批改没有通过结构校验。${parsed.error}`)
+        return
+      }
+      setGrade(parsed.grade)
+      const ok = parsed.grade.score >= 60
+      if (ok) setCorrectCount((count) => count + 1)
+      else setWrongs((current) => [...current, question.focus])
+      await db.attempts.add({
+        itemId: `paper:${question.focus}`,
+        kind: mode,
+        correct: ok,
+        prompt: question.prompt,
+        answer: text,
+        createdAt: Date.now(),
+      })
+    } catch (error) {
+      setGradeError(error instanceof Error ? error.message : '批改失败')
+    } finally {
+      setGrading(false)
+    }
+  }
+
   function continuePaper() {
     if (!paper) return
     if (index + 1 >= paper.questions.length) {
@@ -102,6 +148,9 @@ export function Exam() {
     }
     setIndex((value) => value + 1)
     setPicked(null)
+    setDraft('')
+    setGrade(null)
+    setGradeError('')
   }
 
   async function promote() {
@@ -117,7 +166,7 @@ export function Exam() {
     <div>
       <PageHeader
         title="测验"
-        lede="小测 5 题，考试 10 题。模型先写成 JSON，再核对一遍，通过后才显示。选完先看每个选项的解析。当前级别不会自动跳，考试达到 70% 才能进入下一级。"
+        lede="小测 6 题，考试 12 题。模型先写成 JSON，再核对一遍，通过后才显示。阅读是成篇原文，作文和翻译由模型批改。选完先看解析，不会自动跳。考试达到 70% 才能进入下一级。"
       />
       <p className="mb-3 text-sm text-muted">当前级别 {level}</p>
       {phase === 'idle' || phase === 'error' || phase === 'done' ? (
@@ -135,8 +184,8 @@ export function Exam() {
         <Panel className="p-4">
           <p className="text-sm leading-6">
             {mode === 'quiz'
-              ? '小测会优先围绕最近答错的点。题型里一定有四段音频和假名选择，汉语选择题最多一道。'
-              : '考试要覆盖音频、假名、听音、语法、填空、短句和汉字读音。汉语选择题最多一道。'}
+              ? '小测一定有四段音频、假名、一篇阅读和一道作文。汉语选择题最多一道。'
+              : '考试覆盖音频、假名、听词、会话、语法、填空、两道阅读、作文、翻译和汉字读音。汉语选择题最多一道。'}
           </p>
           <PrimaryButton type="button" className="mt-4" onClick={() => void start()}>开始</PrimaryButton>
           {note ? <p className="mt-3 text-sm text-muted">{note}</p> : null}
@@ -157,43 +206,79 @@ export function Exam() {
           <p className="text-xs tracking-wide text-muted">
             {index + 1} / {paper?.questions.length} · {kindLabel(question.kind)} · {question.focus}
           </p>
+          {question.kind === 'passage' && question.passage ? (
+            <p className="mt-3 whitespace-pre-wrap font-jp text-lg leading-8">{question.passage}</p>
+          ) : null}
+          {question.kind === 'dialogue' && picked !== null && question.passage ? (
+            <p className="mt-3 whitespace-pre-wrap font-jp text-base leading-7 text-muted">{question.passage}</p>
+          ) : null}
           <p className="mt-2 text-lg leading-8">{question.prompt}</p>
-          {question.kind === 'listen' && question.speak ? (
+          {(question.kind === 'listen' || question.kind === 'dialogue') && question.speak ? (
             <SecondaryButton type="button" className="mt-3" onClick={() => speakJapanese(question.speak ?? '')}>
-              播放题干
+              {question.kind === 'dialogue' ? '播放会话' : '播放题干'}
             </SecondaryButton>
           ) : null}
-          <div className="mt-4 grid gap-3">
-            {question.choices.map((choice, choiceIndex) => {
-              const hidden = question.kind === 'audio' && picked === null
-              const state = picked === null ? '' : choiceIndex === question.answer ? 'border-teal bg-teal/10' : choiceIndex === picked ? 'border-warn' : ''
-              return (
-                <div key={`${question.id}-${choiceIndex}`} className={`rounded-md border border-line bg-paper p-3 ${state}`}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {choice.speak || question.kind === 'audio' ? (
-                      <SecondaryButton type="button" onClick={() => speakJapanese(choice.speak || choice.text)}>
-                        播放 {LETTERS[choiceIndex]}
-                      </SecondaryButton>
-                    ) : null}
-                    <button
-                      type="button"
-                      disabled={picked !== null}
-                      onClick={() => void choose(choiceIndex)}
-                      className={`min-h-11 flex-1 rounded-md px-3 text-left ${hidden ? 'text-base' : 'font-jp text-2xl'}`}
-                    >
-                      {hidden ? `选项 ${LETTERS[choiceIndex]}` : choice.text}
-                    </button>
-                  </div>
-                  {picked !== null ? <p className="mt-2 text-sm leading-6 text-muted">{choice.explain}</p> : null}
-                </div>
-              )
-            })}
-          </div>
-          {picked !== null ? (
+          {question.kind === 'writing' || question.kind === 'translate' ? (
             <div className="mt-4">
-              <p className={`text-sm font-medium ${picked === question.answer ? 'text-teal' : 'text-warn'}`}>
-                {picked === question.answer ? '答对了。' : '答错了。先看上面每个选项的解析。'}
-              </p>
+              <textarea
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                disabled={grade !== null || grading}
+                placeholder={question.kind === 'writing' ? '用日语写。' : '写出译文。'}
+                className="min-h-40 w-full rounded-md border border-line bg-paper px-3 py-2 font-jp text-lg leading-8"
+              />
+              {grade ? (
+                <div className="mt-3 text-sm leading-6">
+                  <p className={`font-medium ${grade.score >= 60 ? 'text-teal' : 'text-warn'}`}>{grade.score} 分。{grade.comment}</p>
+                  {grade.corrections.map((item, itemIndex) => (
+                    <p key={`${item.original}-${itemIndex}`} className="mt-2 text-muted">
+                      {item.original} → {item.suggestion}。{item.reason}
+                    </p>
+                  ))}
+                  <p className="mt-3 font-jp text-base leading-7">{grade.revised}</p>
+                </div>
+              ) : (
+                <PrimaryButton type="button" className="mt-3" disabled={grading} onClick={() => void gradeOpen()}>
+                  {grading ? '正在批改' : '提交批改'}
+                </PrimaryButton>
+              )}
+              {gradeError ? <p className="mt-2 text-sm text-warn">{gradeError}</p> : null}
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-3">
+              {question.choices.map((choice, choiceIndex) => {
+                const hidden = question.kind === 'audio' && picked === null
+                const state = picked === null ? '' : choiceIndex === question.answer ? 'border-teal bg-teal/10' : choiceIndex === picked ? 'border-warn' : ''
+                return (
+                  <div key={`${question.id}-${choiceIndex}`} className={`rounded-md border border-line bg-paper p-3 ${state}`}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {choice.speak || question.kind === 'audio' ? (
+                        <SecondaryButton type="button" onClick={() => speakJapanese(choice.speak || choice.text)}>
+                          播放 {LETTERS[choiceIndex]}
+                        </SecondaryButton>
+                      ) : null}
+                      <button
+                        type="button"
+                        disabled={picked !== null}
+                        onClick={() => void choose(choiceIndex)}
+                        className={`min-h-11 flex-1 rounded-md px-3 text-left ${hidden ? 'text-base' : 'font-jp text-2xl'}`}
+                      >
+                        {hidden ? `选项 ${LETTERS[choiceIndex]}` : choice.text}
+                      </button>
+                    </div>
+                    {picked !== null ? <p className="mt-2 text-sm leading-6 text-muted">{choice.explain}</p> : null}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+          {picked !== null || grade ? (
+            <div className="mt-4">
+              {picked !== null ? (
+                <p className={`text-sm font-medium ${picked === question.answer ? 'text-teal' : 'text-warn'}`}>
+                  {picked === question.answer ? '答对了。' : '答错了。先看上面每个选项的解析。'}
+                </p>
+              ) : null}
               <PrimaryButton type="button" className="mt-3" onClick={continuePaper}>
                 {paper && index + 1 >= paper.questions.length ? '看结果' : '下一题'}
               </PrimaryButton>
